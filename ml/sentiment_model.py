@@ -1,47 +1,72 @@
-
-from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics import classification_report
+from sklearn.metrics import confusion_matrix
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics import accuracy_score
 
-# Training data
-reviews = [
-    "amazing product",
-    "very good moisturizer",
-    "love this cream",
-    "terrible product",
-    "very bad experience",
-    "waste of money",
-    "product is okay",
-    "average moisturizer",
-    "nothing special"
+# Customer reviews
+X = [
+    "Amazing moisturizer",
+    "Very good product",
+    "Loved this cream",
+    "Worst product ever",
+    "Waste of money",
+    "Very bad quality",
+    "Excellent for dry skin",
+    "Not worth buying",
+    "Really helpful product",
+    "I hate this cream"
 ]
 
 # Sentiment labels
-sentiments = [
+y = [
     "positive",
     "positive",
     "positive",
     "negative",
     "negative",
     "negative",
-    "neutral",
-    "neutral",
-    "neutral"
+    "positive",
+    "negative",
+    "positive",
+    "negative"
 ]
 
-# Convert text into numerical features
-vectorizer = TfidfVectorizer()
-X = vectorizer.fit_transform(reviews)
+# Split the dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
 
-# Train Logistic Regression
+print("Training reviews:", len(X_train))
+print("Testing reviews:", len(X_test))
+
+# Convert text into numerical values
+tfidf = TfidfVectorizer()
+
+X_train_tfidf = tfidf.fit_transform(X_train)
+X_test_tfidf = tfidf.transform(X_test)
+
+# Create and train the model
 model = LogisticRegression()
-model.fit(X, sentiments)
+model.fit(X_train_tfidf, y_train)
 
-# Test with a new review
-new_review = ["this is an amazing moisturizer"]
+# Make predictions
+y_pred = model.predict(X_test_tfidf)
 
-new_review_vector = vectorizer.transform(new_review)
+print("\nPredicted sentiments:", y_pred)
+print("Actual sentiments:", y_test)
 
-prediction = model.predict(new_review_vector)
+# Evaluate model
+accuracy = accuracy_score(y_test, y_pred)
 
-print("Customer Review:", new_review[0])
-print("Predicted Sentiment:", prediction[0])
+print("Model Accuracy:", accuracy)
+
+cm = confusion_matrix(y_test, y_pred)
+
+print("Confusion Matrix:")
+print(cm)
+
+print("\nClassification Report:")
+
+print(classification_report(y_test, y_pred))
