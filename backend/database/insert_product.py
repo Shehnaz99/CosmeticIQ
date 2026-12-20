@@ -1,6 +1,6 @@
-from db import products_collection
 
-# Sample cosmetic product
+from backend.database.db import products_collection
+
 product = {
     "product_name": "Hydrating Face Moisturizer",
     "brand": "GlowCare",
@@ -9,8 +9,15 @@ product = {
     "skin_type": ["Dry", "Normal"]
 }
 
-# Insert product into MongoDB
-result = products_collection.insert_one(product)
+result = products_collection.update_one(
+    {"product_name": product["product_name"]},
+    {"$setOnInsert": product},
+    upsert=True
+)
 
-print("Product inserted successfully!")
-print("Product ID:", result.inserted_id)
+if result.upserted_id:
+    print("Product inserted successfully!")
+    print("Product ID:", result.upserted_id)
+else:
+    print("Product already exists. No duplicate created.")
+
