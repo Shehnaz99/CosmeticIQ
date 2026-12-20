@@ -1,72 +1,92 @@
-from sklearn.metrics import classification_report
-from sklearn.metrics import confusion_matrix
-from sklearn.linear_model import LogisticRegression
+
+import csv
+import joblib
+from pathlib import Path
+from collections import Counter
+
 from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix
+)
+from sklearn.linear_model import LogisticRegression
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics import accuracy_score
 
-# Customer reviews
-X = [
-    "Amazing moisturizer",
-    "Very good product",
-    "Loved this cream",
-    "Worst product ever",
-    "Waste of money",
-    "Very bad quality",
-    "Excellent for dry skin",
-    "Not worth buying",
-    "Really helpful product",
-    "I hate this cream"
-]
+X = []
+y = []
 
-# Sentiment labels
-y = [
-    "positive",
-    "positive",
-    "positive",
-    "negative",
-    "negative",
-    "negative",
-    "positive",
-    "negative",
-    "positive",
-    "negative"
-]
+with open("data/reviews.csv", "r", encoding="utf-8") as file:
+    reader = csv.DictReader(file)
 
-# Split the dataset
+    for row in reader:
+        X.append(row["review"])
+        y.append(row["sentiment"])
+
+print("Total reviews:", len(X))
+print("Sentiment distribution:", Counter(y))
+
+assert len(X) == 294
+assert Counter(y) == {
+    "positive": 148,
+    "negative": 146
+}
+
 X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42, stratify=y
+    X,
+    y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
 )
 
-print("Training reviews:", len(X_train))
+print("\nTraining reviews:", len(X_train))
 print("Testing reviews:", len(X_test))
 
-# Convert text into numerical values
-tfidf = TfidfVectorizer()
+pipeline = Pipeline([
+    ("tfidf", TfidfVectorizer(ngram_range=(1, 2))),
+    ("model", LogisticRegression(C=10, max_iter=1000))
+])
 
-X_train_tfidf = tfidf.fit_transform(X_train)
-X_test_tfidf = tfidf.transform(X_test)
+pipeline.fit(X_train, y_train)
 
-# Create and train the model
-model = LogisticRegression()
-model.fit(X_train_tfidf, y_train)
+Path("models").mkdir(exist_ok=True)
+joblib.dump(pipeline, "models/sentiment_model.pkl")
 
-# Make predictions
-y_pred = model.predict(X_test_tfidf)
+print("\nFinal model saved successfully!")
 
-print("\nPredicted sentiments:", y_pred)
-print("Actual sentiments:", y_test)
+predictions = pipeline.predict(X_test)
 
-# Evaluate model
-accuracy = accuracy_score(y_test, y_pred)
+print("\nTest Accuracy:", accuracy_score(y_test, predictions))
 
-print("Model Accuracy:", accuracy)
-
-cm = confusion_matrix(y_test, y_pred)
-
-print("Confusion Matrix:")
-print(cm)
+print("\nConfusion Matrix:")
+print(confusion_matrix(
+    y_test,
+    predictions,
+    labels=["negative", "positive"]
+))
 
 print("\nClassification Report:")
+print(classification_report(
+    y_test,
+    predictions,
+    labels=["negative", "positive"]
+))
 
-print(classification_report(y_test, y_pred))
+new_reviews = [
+    "This moisturizer made my skin soft and glowing",
+    "This cream caused itching and redness",
+    "I love this product",
+    "Very disappointed with the results",
+    "My skin feels fresh and hydrated",
+    "I hated the greasy feeling of this cream"
+]
+
+predictions = pipeline.predict(new_reviews)
+
+print("\nTesting New Reviews:")
+
+for review, sentiment in zip(new_reviews, predictions):
+    print("\nReview:", review)
+    print("Predicted Sentiment:", sentiment)

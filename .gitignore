@@ -5,3 +5,11 @@ __pycache__/
 .env.*
 !.env.example
 .ipynb_checkpoints/
+# Temporary and backup files
+*.save
+*.save.*
+*.bak
+
+# Python cache
+__pycache__/
+*.py[cod]

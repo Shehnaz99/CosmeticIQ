@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CosmeticIQ - Smart Beauty Insights</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <h1>CosmeticIQ</h1>
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#analyze">Analyze Review</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <h2>Discover Beauty Through Intelligence</h2>
+        <p>AI-powered sentiment analysis for cosmetic product reviews.</p>
+        <a href="#analyze" class="hero-button">Analyze Your Review</a>
+    </section>
+
+    <section class="analyzer" id="analyze">
+        <h2>Analyze Your Product Review</h2>
+        <p>Share your experience with a cosmetic product.</p>
+
+        <div class="review-box">
+            <label for="product">Select your cosmetic product:</label>
+
+            <select id="product">
+                <option value="">Loading products...</option>
+            </select>
+            <label for="review">Enter your review:</label>
+            <textarea
+                id="review"
+                placeholder="Example: This moisturizer makes my skin soft and glowing..."
+            ></textarea>
+            <label for="rating">Rate this product:</label>
+
+            <select id="rating">
+                <option value="">Select rating</option>
+                <option value="1">1 - Poor</option>
+                <option value="2">2 - Fair</option>
+                <option value="3">3 - Good</option>
+                <option value="4">4 - Very Good</option>
+                <option value="5">5 - Excellent</option>
+            </select>
+
+            <button id="analyzeBtn">Analyze Sentiment</button>
+
+            <div id="result">
+                <h3 id="sentiment"></h3>
+                <p id="message"></p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 CosmeticIQ | AI-Powered Beauty Insights</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
+
